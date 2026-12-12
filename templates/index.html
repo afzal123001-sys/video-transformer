@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anti-Copyright Video Transformer</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #0f172a; color: #f8fafc; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
+        .container { background: #1e293b; padding: 40px 30px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); max-width: 450px; width: 100%; text-align: center; border: 1px solid #334155; }
+        h1 { font-size: 24px; margin-bottom: 10px; color: #38bdf8; }
+        p { font-size: 14px; color: #94a3b8; margin-bottom: 30px; }
+        .file-upload { border: 2px dashed #475569; border-radius: 12px; padding: 30px 20px; margin-bottom: 20px; cursor: pointer; transition: 0.3s; position: relative; }
+        .file-upload:hover { border-color: #38bdf8; background: rgba(56, 189, 248, 0.05); }
+        input[type="file"] { position: absolute; width: 100%; height: 100%; top: 0; left: 0; opacity: 0; cursor: pointer; }
+        .btn { background: #38bdf8; color: #0f172a; border: none; padding: 15px; width: 100%; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        .btn:hover { background: #0ea5e9; }
+        .btn:disabled { background: #475569; color: #94a3b8; cursor: not-allowed; }
+        #status { margin-top: 20px; font-size: 14px; color: #fbbf24; }
+        #downloadLink { display: none; margin-top: 20px; padding: 15px; background: #10b981; color: white; text-decoration: none; border-radius: 8px; font-weight: bold; display: block; transition: 0.3s; }
+        #downloadLink:hover { background: #059669; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🛡️ Copyright Bypass AI</h1>
+        <p>Upload your video. Our system will automatically alter it to pass copyright checks.</p>
+        
+        <form id="uploadForm" enctype="multipart/form-data">
+            <div class="file-upload">
+                <span id="fileName">Tap to select a video</span>
+                <input type="file" name="video" accept="video/*" required id="fileInput">
+            </div>
+            <button type="submit" class="btn" id="submitBtn">Transform Video Now</button>
+        </form>
+        
+        <div id="status"></div>
+        <a id="downloadLink" href="#">Download Transformed Video</a>
+    </div>
+
+    <script>
+        document.getElementById('fileInput').onchange = function() {
+            document.getElementById('fileName').innerText = this.files[0].name;
+        };
+
+        document.getElementById('uploadForm').onsubmit = async function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            const statusDiv = document.getElementById('status');
+            const btn = document.getElementById('submitBtn');
+            const downloadLink = document.getElementById('downloadLink');
+            
+            downloadLink.style.display = 'none';
+            statusDiv.innerText = "Uploading and processing... This may take a minute.";
+            btn.disabled = true;
+            btn.innerText = "Processing...";
+
+            try {
+                const response = await fetch('/', { method: 'POST', body: formData });
+                const result = await response.text();
+                
+                if (response.ok) {
+                    statusDiv.innerText = "✅ Transformation Complete!";
+                    downloadLink.href = result;
+                    downloadLink.style.display = 'block';
+                } else {
+                    statusDiv.innerText = "❌ Error: " + result;
+                }
+            } catch (err) {
+                statusDiv.innerText = "❌ Network Error.";
+            }
+            btn.disabled = false;
+            btn.innerText = "Transform Video Now";
+        };
+    </script>
+</body>
+</html>
